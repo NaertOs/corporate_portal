@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: portal
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: secure123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg:/var/lib/postgresql/data
+
+  auth-service:
+    build: ./src/AuthService
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - postgres
+
+  testing-service:
+    build: ./src/TestingService
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - auth-service
+
+  gateway:
+    build: ./src/Gateway
+    ports:
+      - "80:8080"
+    depends_on:
+      - auth-service
+      - testing-service
+
+volumes:
+  pg:
